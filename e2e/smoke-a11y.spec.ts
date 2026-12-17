@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // WCAG 2.1 AA (axe-core rules wcag2a, wcag2aa, wcag21a, wcag21aa) on the public pages [Phase 11, SRS Section 5].
-const PAGES = ["/", "/login", "/register", "/privacy", "/forgot-password", "/verify/TCC-26-0000?s=0000000000000000"];
+const PAGES = ["/", "/login", "/register", "/privacy", "/forgot-password", "/verify", "/verify/TCC-26-0000?s=0000000000000000"];
 
 for (const path of PAGES) {
   test(`a11y: ${path} has no serious or critical WCAG 2.1 AA violations`, async ({ page }) => {

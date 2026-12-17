@@ -92,6 +92,9 @@ insert into public.assessments (id, reference, taxpayer_id, tax_type_id, period_
 insert into public.payments (reference, assessment_id, taxpayer_id, amount_kobo, method) values
   ('GIRS-PAY-RLS0000A', '40000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', 100, 'card'),
   ('GIRS-PAY-RLS0000B', '40000000-0000-0000-0000-00000000000b', '20000000-0000-0000-0000-00000000000b', 100, 'card');
+insert into public.revenue_invoices (reference, taxpayer_id, mda_name, head_name, subhead_name, description, amount_kobo, due_date, source) values
+  ('INV-RLS-A', '20000000-0000-0000-0000-00000000000a', 'RLS MDA', 'Head', 'Fee', 'Synthetic fee', 100, '2030-01-01', 'taxpayer'),
+  ('INV-RLS-B', '20000000-0000-0000-0000-00000000000b', 'RLS MDA', 'Head', 'Fee', 'Synthetic fee', 100, '2030-01-01', 'taxpayer');
 insert into public.tccs (taxpayer_id, years_covered) values ('20000000-0000-0000-0000-00000000000a', '2023-2025'), ('20000000-0000-0000-0000-00000000000b', '2023-2025');
 insert into public.objections (reference, assessment_id, taxpayer_id, reason) values
   ('OBJ-RLS-A', '40000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', 'Synthetic objection A'),
@@ -131,6 +134,7 @@ select is(pg_temp.n($$select id from public.returns$$), 1, 'returns_select_own')
 select is(pg_temp.n($$select id from public.documents$$), 1, 'documents_select_own');
 select is(pg_temp.n($$select id from public.assessments$$), 1, 'assessments_select_own: own issued assessment only, never one awaiting approval');
 select is(pg_temp.n($$select id from public.payments$$), 1, 'payments_select_own');
+select is(pg_temp.n($$select id from public.revenue_invoices$$), 1, 'revenue_invoices_select_own: a taxpayer sees only their own invoices');
 select is(pg_temp.n($$select id from public.tccs$$), 1, 'tccs_select_own');
 select is(pg_temp.n($$select id from public.objections$$), 1, 'objections_select_own');
 select is(pg_temp.n($$select id from public.notices$$), 1, 'notices_select_own');

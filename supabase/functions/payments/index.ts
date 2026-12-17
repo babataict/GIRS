@@ -3,6 +3,8 @@
 //   { action: "initiate", assessmentId, method } -> { authorizationUrl, reference }
 //   { action: "verify", reference }              -> { status }   (asks Paystack; never trusts the browser)
 //   { action: "receipt", paymentId }              -> { filename, pdfBase64 }
+//   { action: "invoice-create", subheadId, amountKobo?, note?, dueDate? } -> { invoice: { id, reference, amountKobo } }   (own account only)
+//   { action: "invoice-pay", invoiceId, method }  -> { authorizationUrl, reference }
 // System admin (any taxpayer's invoice, assessment or catalogue invoice):
 //   { action: "admin-initiate", kind: "assessment" | "revenue", id, method } / { action: "admin-verify", reference } / { action: "admin-receipt", paymentId }
 // Card details never touch our servers: Paystack's hosted checkout collects them. The amount comes from the
@@ -11,7 +13,9 @@ import { authenticate } from "../_shared/auth.ts";
 import { buildReceipt, createPaymentRow, gatewayProblem, startCheckout, verifyWithGateway, type Out } from "../_shared/checkout.ts";
 import { isMethod, isPaymentReference, mapPayError, type Method } from "../_shared/paystack.ts";
 import { isUuid } from "../_shared/filing.ts";
-import { createRuntime, handlePost, TAXPAYER_ROLES, taxpayerForUser } from "../_shared/runtime.ts";
+import { bucketKey } from "../_shared/publicpay.ts";
+import { mapRevenueError, validateInvoice } from "../_shared/revenue.ts";
+import { createRuntime, env, handlePost, TAXPAYER_ROLES, taxpayerForUser } from "../_shared/runtime.ts";
 
 const rt = createRuntime();
 const send = (reply: (d: unknown, s?: number) => Response, o: Out) => reply(o.body, o.status);
@@ -50,7 +54,7 @@ Deno.serve((req) =>
       return reply({ error: "validation", fields: { action: "Unknown action" } }, 422);
     }
 
-    // ---- Taxpayer: their own assessments ------------------------------------------------------------------------
+    // ---- Taxpayer: their own assessments and invoices ------------------------------------------------------------------------
     if (!TAXPAYER_ROLES.includes(caller.role ?? "")) return reply({ error: "forbidden" }, 403);
     const tp = await taxpayerForUser(admin, caller.userId);
     if (!tp) return reply({ error: "forbidden" }, 403);
@@ -65,6 +69,34 @@ Deno.serve((req) =>
       return send(reply, await startCheckout(admin, {
         reference: made.reference, amountKobo: made.row.amount_kobo, customer: tp.id, method: b["method"] as Method,
         callbackPath: "/portal/payments", label: made.row.assessment_reference ?? "assessment",
+      }));
+    }
+
+    if (b["action"] === "invoice-create") {
+      if (tp.status !== "active") return reply({ error: "account_not_active" }, 403);
+      // The taxpayer always comes from the session, whatever the request says.
+      const v = validateInvoice({ ...b, taxpayerId: tp.id });
+      if (!v.ok) return reply({ error: "validation", fields: v.fields }, 422);
+      const { data: okRate } = await admin.rpc("rate_limit_hit", { p_key: await bucketKey("invoice", caller.userId, env("DOC_SIGNING_KEY") ?? ""), p_limit: 20, p_window_seconds: 3600 });
+      if (okRate === false) return reply({ error: "rate_limited" }, 429);
+      const { data, error } = await admin.rpc("taxpayer_create_invoice", {
+        p_actor: caller.userId, p_taxpayer: tp.id, p_subhead: v.value.subheadId, p_amount_kobo: v.value.amountKobo, p_note: v.value.note, p_due: v.value.dueDate,
+      });
+      if (error) { const [code, status] = mapRevenueError(error); return reply({ error: code }, status); }
+      const inv = data?.[0];
+      return reply({ ok: true, invoice: { id: inv?.id, reference: inv?.reference, amountKobo: inv?.amount_kobo } });
+    }
+
+    if (b["action"] === "invoice-pay") {
+      if (gatewayProblem()) return reply({ error: "payments_not_configured" }, 503);
+      if (!isUuid(b["invoiceId"]) || !isMethod(b["method"])) return reply({ error: "validation", fields: { method: "Choose a payment method" } }, 422);
+      if (tp.status !== "active") return reply({ error: "account_not_active" }, 403);
+      const made = await createPaymentRow<{ id: string; amount_kobo: number; label?: string }>((reference) =>
+        admin.rpc("taxpayer_pay_invoice", { p_actor: caller.userId, p_invoice: b["invoiceId"] as string, p_method: b["method"] as string, p_reference: reference }));
+      if ("error" in made) { const [code, status] = mapPayError(made.error); return reply({ error: code }, status); }
+      return send(reply, await startCheckout(admin, {
+        reference: made.reference, amountKobo: made.row.amount_kobo, customer: tp.id, method: b["method"] as Method,
+        callbackPath: "/portal/invoices", label: made.row.label ?? "invoice",
       }));
     }
 

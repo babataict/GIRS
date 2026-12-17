@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, CreditCard, FileCheck2, FileText, LayoutDashboard, LifeBuoy, Receipt, ShieldCheck, User } from "lucide-react";
+import { Bell, CreditCard, FileCheck2, FileText, ReceiptText, ScanSearch, LayoutDashboard, LifeBuoy, Receipt, ShieldCheck, User } from "lucide-react";
 import { PortalShell, type NavGroup } from "@/layouts/PortalShell";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/auth-context";
@@ -12,8 +12,10 @@ const groups: NavGroup[] = [
     { title: "Dashboard", to: "/portal", icon: LayoutDashboard },
     { title: "File Returns", to: "/portal/returns", icon: FileText },
     { title: "Assessments", to: "/portal/assessments", icon: Receipt },
+    { title: "Invoices", to: "/portal/invoices", icon: ReceiptText },
     { title: "Payments", to: "/portal/payments", icon: CreditCard },
     { title: "Tax Clearance", to: "/portal/clearance", icon: FileCheck2 },
+    { title: "Verify receipt", to: "/verify", icon: ScanSearch },
   ] },
   { label: "Account", items: [
     { title: "My Profile", to: "/portal/profile", icon: User },

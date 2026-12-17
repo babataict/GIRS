@@ -71,6 +71,13 @@ export function validateInvoice(r: Record<string, unknown>, today: Date = new Da
   return { ok: true, value: { taxpayerId: r["taxpayerId"] as string, subheadId: r["subheadId"] as string, amountKobo: amount, note: str(r["note"], 300), dueDate: due } };
 }
 
+/** Who raised an invoice or assessment, as printed on its receipt. `lookup` is the current profile name, for records older than the saved name. */
+export function issuerLabel(o: { source: string; savedName: string | null; lookup?: string | null }): string {
+  if (o.source === "self") return "Self-service (online)";
+  const name = (o.savedName ?? o.lookup ?? "").trim();
+  return name && name !== "Deleted user" ? name : "Gombe State Internal Revenue Service";
+}
+
 export const CATALOGUE_TABLES = ["mdas", "revenue_heads", "revenue_subheads"] as const;
 
 const DB_ERRORS: Record<string, [string, number]> = {

@@ -2,7 +2,7 @@ import { createFileRoute, Navigate, useNavigate, useRouterState } from "@tanstac
 import { useEffect } from "react";
 import {
   Activity, Banknote, BarChart3, CheckSquare, ClipboardList, Contact, Database, FileBarChart, FileSearch, FileWarning, Gauge, LifeBuoy,
-  KeyRound, Landmark, LayoutDashboard, ListChecks, Percent, Receipt, ScrollText, Search, ShieldAlert, Timer, Users,
+  KeyRound, Landmark, LayoutDashboard, ListChecks, Percent, Receipt, ScanSearch, ScrollText, Search, ShieldAlert, Timer, Users,
 } from "lucide-react";
 import { PortalShell, type NavGroup } from "@/layouts/PortalShell";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -33,6 +33,7 @@ const NAV: Record<Role, NavGroup[]> = {
     { title: "Overview", to: "/staff", icon: LayoutDashboard },
     { title: "Taxpayer search", to: "/staff/search", icon: Search },
     { title: "Review returns", to: "/staff/review", icon: ClipboardList },
+    { title: "Verify receipt", to: "/verify", icon: ScanSearch },
     { title: "Support tickets", to: "/staff/support", icon: LifeBuoy },
   ] }],
   "Data Protection Officer": [{ label: "Data Protection", items: [
@@ -51,6 +52,7 @@ const NAV: Record<Role, NavGroup[]> = {
       { title: "Taxpayers", to: "/staff/taxpayers", icon: Contact },
       { title: "Invoices", to: "/staff/invoices", icon: Receipt },
       { title: "Payments", to: "/staff/payments", icon: Banknote },
+      { title: "Verify receipt", to: "/verify", icon: ScanSearch },
     ] },
     { label: "Revenue", items: [
       { title: "Manage MDAs", to: "/staff/mdas", icon: Landmark },

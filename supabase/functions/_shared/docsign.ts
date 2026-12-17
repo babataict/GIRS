@@ -15,6 +15,13 @@ export async function checkSignature(code: string, sig: unknown, key: string): P
   return typeof sig === "string" && /^[0-9a-f]{16}$/.test(sig) && safeEqual(await signCode(code, key), sig);
 }
 
+/** Reads what someone typed from a printed document: spaces, dashes and letter case are forgiven. Null if it cannot be a real pair. */
+export function parseTypedDocument(code: string, sig: string): { code: string; sig: string } | null {
+  const c = code.replace(/\s+/g, "").replace(/[\u2010-\u2015]/g, "-").toUpperCase();
+  const s = sig.replace(/\s+/g, "").toLowerCase();
+  return isDocCode(c) && /^[0-9a-f]{16}$/.test(s) ? { code: c, sig: s } : null;
+}
+
 export const verifyUrl = (appUrl: string, code: string, sig: string) => `${appUrl.replace(/\/+$/, "")}/verify/${code}?s=${sig}`;
 
 /** GM-2024-0083-4471 -> GM-****-****-4471 (only the last group is shown). */

@@ -53,7 +53,7 @@ async function render(title: string, subtitle: string, lines: Line[], qrUrl: str
   return await doc.save();
 }
 
-export type ReceiptData = { receiptNo: string; paidOn: string; name: string; tin: string; taxType: string; assessmentRef: string; method: string; amount: string; qrUrl: string; signature: string };
+export type ReceiptData = { receiptNo: string; paidOn: string; name: string; tin: string; taxType: string; assessmentRef: string; issuedBy: string; method: string; amount: string; qrUrl: string; signature: string };
 
 const NAVY = rgb(0.086, 0.133, 0.227);
 const GOLD = rgb(0.788, 0.635, 0.29);
@@ -112,6 +112,7 @@ export async function renderReceipt(d: ReceiptData): Promise<Uint8Array> {
   field("Payment for", d.taxType, LX, H - 214, 320);
   field("Invoice / assessment", d.assessmentRef, LX, H - 256, colW);
   field("Date paid", d.paidOn, LX + 170, H - 256, colW);
+  field("Issued by", d.issuedBy, LX, H - 298, 320);
 
   // Amount panel and QR (right)
   const RX = W - 32 - 170;

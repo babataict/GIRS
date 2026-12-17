@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
 import { PublicLayout } from "@/layouts/PublicLayout";
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/verify/$code")({
   component: Verify,
 });
 
-type State = { phase: "loading" } | { phase: "unavailable" } | { phase: "notfound" } | { phase: "found"; doc: PublicDocument };
+type State = { phase: "loading" } | { phase: "unavailable" } | { phase: "limited" } | { phase: "notfound" } | { phase: "found"; doc: PublicDocument };
 
 /** Public check of a receipt or certificate from its QR code. Shows the minimum: no sign-in, no full TIN. */
 function Verify() {
@@ -23,6 +23,7 @@ function Verify() {
   useEffect(() => {
     if (isDemoMode) return setState({ phase: "unavailable" });
     let cancelled = false;
+    setState({ phase: "loading" });
     void (async () => {
       try {
         const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-document`, {
@@ -32,6 +33,7 @@ function Verify() {
         });
         const j = (await res.json().catch(() => ({}))) as { ok?: boolean; found?: boolean; document?: PublicDocument };
         if (cancelled) return;
+        if (res.status === 429) return setState({ phase: "limited" });
         setState(res.ok && j.ok && j.found && j.document ? { phase: "found", doc: j.document } : res.ok && j.ok ? { phase: "notfound" } : { phase: "unavailable" });
       } catch {
         if (!cancelled) setState({ phase: "unavailable" });
@@ -47,11 +49,13 @@ function Verify() {
         <div className="card-soft mt-6 p-6" role="status" aria-live="polite">
           {state.phase === "loading" && <p className="text-sm text-muted-foreground">Checking…</p>}
           {state.phase === "unavailable" && <p className="text-sm">Verification is not available right now. Please try again later.</p>}
+          {state.phase === "limited" && <p className="text-sm">Too many checks from this connection. Please wait a few minutes and try again.</p>}
           {state.phase === "notfound" && (
             <div className="flex gap-3"><ShieldAlert className="h-6 w-6 shrink-0 text-destructive" aria-hidden /><div><p className="font-semibold">We could not verify this document</p><p className="mt-1 text-sm text-muted-foreground">The code or signature does not match our records. Treat the document as unverified.</p></div></div>
           )}
           {state.phase === "found" && <Result doc={state.doc} />}
         </div>
+        <p className="mt-4 text-sm"><Link to="/verify" className="text-primary underline">Verify another document</Link></p>
       </div>
     </PublicLayout>
   );

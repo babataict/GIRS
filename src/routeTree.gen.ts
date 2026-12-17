@@ -23,6 +23,7 @@ import { Route as PayReturnRouteImport } from './routes/pay.return'
 import { Route as PortalIndexRouteImport } from './routes/portal.index'
 import { Route as PortalAssessmentsRouteImport } from './routes/portal.assessments'
 import { Route as PortalClearanceRouteImport } from './routes/portal.clearance'
+import { Route as PortalInvoicesRouteImport } from './routes/portal.invoices'
 import { Route as PortalNotificationsRouteImport } from './routes/portal.notifications'
 import { Route as PortalPaymentsRouteImport } from './routes/portal.payments'
 import { Route as PortalPrivacyRouteImport } from './routes/portal.privacy'
@@ -51,6 +52,7 @@ import { Route as StaffSupportRouteImport } from './routes/staff.support'
 import { Route as StaffTaxRulesRouteImport } from './routes/staff.tax-rules'
 import { Route as StaffTaxpayersRouteImport } from './routes/staff.taxpayers'
 import { Route as StaffUsersRouteImport } from './routes/staff.users'
+import { Route as VerifyIndexRouteImport } from './routes/verify.index'
 import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
 
 const IndexRoute = IndexRouteImport.update({
@@ -121,6 +123,11 @@ const PortalAssessmentsRoute = PortalAssessmentsRouteImport.update({
 const PortalClearanceRoute = PortalClearanceRouteImport.update({
   id: '/clearance',
   path: '/clearance',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalInvoicesRoute = PortalInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalNotificationsRoute = PortalNotificationsRouteImport.update({
@@ -263,6 +270,11 @@ const StaffUsersRoute = StaffUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => StaffRoute,
 } as any)
+const VerifyIndexRoute = VerifyIndexRouteImport.update({
+  id: '/verify/',
+  path: '/verify/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyCodeRoute = VerifyCodeRouteImport.update({
   id: '/verify/$code',
   path: '/verify/$code',
@@ -282,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/pay/return': typeof PayReturnRoute
   '/portal/assessments': typeof PortalAssessmentsRoute
   '/portal/clearance': typeof PortalClearanceRoute
+  '/portal/invoices': typeof PortalInvoicesRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/portal/payments': typeof PortalPaymentsRoute
   '/portal/privacy': typeof PortalPrivacyRoute
@@ -313,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/pay/': typeof PayIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/staff/': typeof StaffIndexRoute
+  '/verify/': typeof VerifyIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -325,6 +339,7 @@ export interface FileRoutesByTo {
   '/pay/return': typeof PayReturnRoute
   '/portal/assessments': typeof PortalAssessmentsRoute
   '/portal/clearance': typeof PortalClearanceRoute
+  '/portal/invoices': typeof PortalInvoicesRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/portal/payments': typeof PortalPaymentsRoute
   '/portal/privacy': typeof PortalPrivacyRoute
@@ -356,6 +371,7 @@ export interface FileRoutesByTo {
   '/pay': typeof PayIndexRoute
   '/portal': typeof PortalIndexRoute
   '/staff': typeof StaffIndexRoute
+  '/verify': typeof VerifyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -371,6 +387,7 @@ export interface FileRoutesById {
   '/pay/return': typeof PayReturnRoute
   '/portal/assessments': typeof PortalAssessmentsRoute
   '/portal/clearance': typeof PortalClearanceRoute
+  '/portal/invoices': typeof PortalInvoicesRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/portal/payments': typeof PortalPaymentsRoute
   '/portal/privacy': typeof PortalPrivacyRoute
@@ -402,6 +419,7 @@ export interface FileRoutesById {
   '/pay/': typeof PayIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/staff/': typeof StaffIndexRoute
+  '/verify/': typeof VerifyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -418,6 +436,7 @@ export interface FileRouteTypes {
     | '/pay/return'
     | '/portal/assessments'
     | '/portal/clearance'
+    | '/portal/invoices'
     | '/portal/notifications'
     | '/portal/payments'
     | '/portal/privacy'
@@ -449,6 +468,7 @@ export interface FileRouteTypes {
     | '/pay/'
     | '/portal/'
     | '/staff/'
+    | '/verify/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -461,6 +481,7 @@ export interface FileRouteTypes {
     | '/pay/return'
     | '/portal/assessments'
     | '/portal/clearance'
+    | '/portal/invoices'
     | '/portal/notifications'
     | '/portal/payments'
     | '/portal/privacy'
@@ -492,6 +513,7 @@ export interface FileRouteTypes {
     | '/pay'
     | '/portal'
     | '/staff'
+    | '/verify'
   id:
     | '__root__'
     | '/'
@@ -506,6 +528,7 @@ export interface FileRouteTypes {
     | '/pay/return'
     | '/portal/assessments'
     | '/portal/clearance'
+    | '/portal/invoices'
     | '/portal/notifications'
     | '/portal/payments'
     | '/portal/privacy'
@@ -537,6 +560,7 @@ export interface FileRouteTypes {
     | '/pay/'
     | '/portal/'
     | '/staff/'
+    | '/verify/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -552,6 +576,7 @@ export interface RootRouteChildren {
   PayReturnRoute: typeof PayReturnRoute
   VerifyCodeRoute: typeof VerifyCodeRoute
   PayIndexRoute: typeof PayIndexRoute
+  VerifyIndexRoute: typeof VerifyIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -652,6 +677,13 @@ declare module '@tanstack/react-router' {
       path: '/clearance'
       fullPath: '/portal/clearance'
       preLoaderRoute: typeof PortalClearanceRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/invoices': {
+      id: '/portal/invoices'
+      path: '/invoices'
+      fullPath: '/portal/invoices'
+      preLoaderRoute: typeof PortalInvoicesRouteImport
       parentRoute: typeof PortalRoute
     }
     '/portal/notifications': {
@@ -850,6 +882,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffUsersRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/verify/': {
+      id: '/verify/'
+      path: '/verify'
+      fullPath: '/verify/'
+      preLoaderRoute: typeof VerifyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify/$code': {
       id: '/verify/$code'
       path: '/verify/$code'
@@ -863,6 +902,7 @@ declare module '@tanstack/react-router' {
 interface PortalRouteChildren {
   PortalAssessmentsRoute: typeof PortalAssessmentsRoute
   PortalClearanceRoute: typeof PortalClearanceRoute
+  PortalInvoicesRoute: typeof PortalInvoicesRoute
   PortalNotificationsRoute: typeof PortalNotificationsRoute
   PortalPaymentsRoute: typeof PortalPaymentsRoute
   PortalPrivacyRoute: typeof PortalPrivacyRoute
@@ -875,6 +915,7 @@ interface PortalRouteChildren {
 const PortalRouteChildren: PortalRouteChildren = {
   PortalAssessmentsRoute: PortalAssessmentsRoute,
   PortalClearanceRoute: PortalClearanceRoute,
+  PortalInvoicesRoute: PortalInvoicesRoute,
   PortalNotificationsRoute: PortalNotificationsRoute,
   PortalPaymentsRoute: PortalPaymentsRoute,
   PortalPrivacyRoute: PortalPrivacyRoute,
@@ -952,6 +993,7 @@ const rootRouteChildren: RootRouteChildren = {
   PayReturnRoute: PayReturnRoute,
   VerifyCodeRoute: VerifyCodeRoute,
   PayIndexRoute: PayIndexRoute,
+  VerifyIndexRoute: VerifyIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

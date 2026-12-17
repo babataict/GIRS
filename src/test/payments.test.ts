@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   customerEmail, hmacSha512Hex, isPaymentReference, keyProblem, mapPayError, newReference, parseWebhook, safeEqual, verifyWebhookSignature,
 } from "../../supabase/functions/_shared/paystack.ts";
-import { checkSignature, isDocCode, isReceiptNo, isTccNo, latin1, maskTin, ngn, signCode, verifyUrl } from "../../supabase/functions/_shared/docsign.ts";
+import { checkSignature, isDocCode, isReceiptNo, isTccNo, latin1, maskTin, ngn, parseTypedDocument, signCode, verifyUrl } from "../../supabase/functions/_shared/docsign.ts";
+
+import { issuerLabel, mapRevenueError, validateInvoice } from "../../supabase/functions/_shared/revenue.ts";
 
 const SECRET = "sk_test_abc123";
 const body = (over: Record<string, unknown> = {}, event = "charge.success") =>
@@ -95,6 +97,15 @@ describe("receipt and certificate signing [FR-PAY-04, FR-TCC-04]", () => {
     expect(isDocCode("../etc/passwd")).toBe(false);
   });
 
+  it("reads a typed number and signature, and needs both [FR-PAY-04]", () => {
+    const sig = "0123456789abcdef";
+    expect(parseTypedDocument(" rct-26-100001 ", "0123 4567 89AB CDEF")).toEqual({ code: "RCT-26-100001", sig });
+    expect(parseTypedDocument("TCC\u201326\u20131001", sig)).toEqual({ code: "TCC-26-1001", sig });
+    expect(parseTypedDocument("RCT-26-100001", "")).toBeNull();
+    expect(parseTypedDocument("RCT-26-100001", "0123456789abcdeg")).toBeNull();
+    expect(parseTypedDocument("../admin", sig)).toBeNull();
+  });
+
   it("builds a verification link and masks the TIN down to its last group", () => {
     expect(verifyUrl("https://x.example/", "RCT-26-100001", "abcd")).toBe("https://x.example/verify/RCT-26-100001?s=abcd");
     expect(maskTin("GM-2024-0083-4471")).toBe("GM-****-****-4471");
@@ -107,5 +118,31 @@ describe("receipt and certificate signing [FR-PAY-04, FR-TCC-04]", () => {
     expect(ngn(0)).toBe("NGN 0.00");
     expect(latin1("Ɗanjuma Ƙwarya ₦5")).toBe("?anjuma ?warya ?5");
     expect(latin1("Aisha Bello")).toBe("Aisha Bello");
+  });
+});
+
+describe("invoice issuer on receipts [FR-PAY-04]", () => {
+  it("prints the saved name, then the current profile name, then the office", () => {
+    expect(issuerLabel({ source: "admin", savedName: "Musa Demo", lookup: "Renamed" })).toBe("Musa Demo");
+    expect(issuerLabel({ source: "taxpayer", savedName: "Demo Foods Ltd" })).toBe("Demo Foods Ltd");
+    expect(issuerLabel({ source: "admin", savedName: null, lookup: "Musa Demo" })).toBe("Musa Demo");
+    expect(issuerLabel({ source: "admin", savedName: null, lookup: "Deleted user" })).toBe("Gombe State Internal Revenue Service");
+    expect(issuerLabel({ source: "admin", savedName: null })).toBe("Gombe State Internal Revenue Service");
+  });
+  it("never names a person for a public self-service payment", () => {
+    expect(issuerLabel({ source: "self", savedName: null })).toBe("Self-service (online)");
+  });
+});
+
+describe("taxpayer invoices [FR-PAY-01, UC-05]", () => {
+  const id = "3f2b8c1e-0000-4000-8000-000000000001";
+  it("validates the item, amount and due date", () => {
+    const now = new Date("2026-12-17T10:00:00Z");
+    expect(validateInvoice({ taxpayerId: id, subheadId: id, amountKobo: 5000 }, now)).toMatchObject({ ok: true, value: { amountKobo: 5000, dueDate: null } });
+    expect(validateInvoice({ taxpayerId: id, subheadId: "x", amountKobo: 10.5, dueDate: "2026-12-01" }, now)).toMatchObject({ ok: false, fields: { subheadId: expect.any(String), amountKobo: expect.any(String), dueDate: expect.any(String) } });
+  });
+  it("maps refusals to stable codes without leaking internals", () => {
+    expect(mapRevenueError({ message: "amount_out_of_range" })).toEqual(["amount_out_of_range", 422]);
+    expect(mapRevenueError({ message: "boom: relation x" })).toEqual(["server_error", 500]);
   });
 });

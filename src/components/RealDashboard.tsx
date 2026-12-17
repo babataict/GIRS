@@ -97,7 +97,7 @@ export function RealDashboard() {
       <Panel title="Recent payments" className="mt-5" actions={<Button asChild variant="ghost" size="sm"><Link to="/portal/payments">View all</Link></Button>}>
         {!payments || payments.length === 0 ? <EmptyState title="No payments yet" desc="When an assessment is issued you can pay it from Payments." /> : (
           <DataTable head={["Reference", "Date", "Tax type", "Amount", "Status"]}>
-            {payments.slice(0, 5).map((p) => <tr key={p.id}><td className="font-mono text-xs">{p.receipt_no ?? p.reference}</td><td>{fmt(new Date(p.paid_at ?? p.created_at))}</td><td>{TAX_NAME[p.assessments?.tax_type_id ?? ""] ?? "—"}</td><td className="font-medium">{formatKobo(p.amount_kobo)}</td><td><StatusBadge status={PAY_STATUS[p.status] ?? p.status} /></td></tr>)}
+            {payments.slice(0, 5).map((p) => <tr key={p.id}><td className="font-mono text-xs">{p.receipt_no ?? p.reference}</td><td>{fmt(new Date(p.paid_at ?? p.created_at))}</td><td>{TAX_NAME[p.assessments?.tax_type_id ?? ""] ?? p.revenue_invoices?.description ?? "—"}</td><td className="font-medium">{formatKobo(p.amount_kobo)}</td><td><StatusBadge status={PAY_STATUS[p.status] ?? p.status} /></td></tr>)}
           </DataTable>
         )}
       </Panel>

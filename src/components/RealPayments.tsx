@@ -83,7 +83,7 @@ export function RealPayments() {
             <ul className="divide-y">
               {payments.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 py-3">
-                  <div className="flex-1"><p className="text-sm font-medium">{TAX_NAME[p.assessments?.tax_type_id ?? ""] ?? "Payment"}</p><p className="text-xs text-muted-foreground">{(p.paid_at ?? p.created_at).slice(0, 10)} · {p.method.replace("_", " ")}</p></div>
+                  <div className="flex-1"><p className="text-sm font-medium">{TAX_NAME[p.assessments?.tax_type_id ?? ""] ?? p.revenue_invoices?.description ?? "Payment"}</p><p className="text-xs text-muted-foreground">{(p.paid_at ?? p.created_at).slice(0, 10)} · {p.method.replace("_", " ")}</p></div>
                   <div className="text-right"><p className="text-sm font-semibold">{formatKobo(p.amount_kobo)}</p><StatusBadge status={LABEL[p.status] ?? p.status} /></div>
                   <Button variant="ghost" size="icon" disabled={p.status !== "paid"} onClick={() => void receipt(p.id)} aria-label={`Receipt ${p.receipt_no ?? p.reference}`}><Download className="h-4 w-4" /></Button>
                 </li>
@@ -94,7 +94,7 @@ export function RealPayments() {
       </div>
       <Panel title="All transactions" className="mt-5">
         <DataTable head={["Reference", "Date", "Tax type", "Method", "Amount", "Status"]}>
-          {(payments ?? []).map((p) => <tr key={p.id}><td className="font-mono text-xs">{p.receipt_no ?? p.reference}</td><td>{(p.paid_at ?? p.created_at).slice(0, 10)}</td><td>{TAX_NAME[p.assessments?.tax_type_id ?? ""] ?? "—"}</td><td className="capitalize">{p.method.replace("_", " ")}</td><td>{formatKobo(p.amount_kobo)}</td><td><StatusBadge status={LABEL[p.status] ?? p.status} /></td></tr>)}
+          {(payments ?? []).map((p) => <tr key={p.id}><td className="font-mono text-xs">{p.receipt_no ?? p.reference}</td><td>{(p.paid_at ?? p.created_at).slice(0, 10)}</td><td>{TAX_NAME[p.assessments?.tax_type_id ?? ""] ?? p.revenue_invoices?.description ?? "—"}</td><td className="capitalize">{p.method.replace("_", " ")}</td><td>{formatKobo(p.amount_kobo)}</td><td><StatusBadge status={LABEL[p.status] ?? p.status} /></td></tr>)}
         </DataTable>
       </Panel>
     </>

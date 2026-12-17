@@ -131,7 +131,7 @@ Follow the steps in order: each role hands work to the next. **UC** numbers refe
 **11. Pay and get a receipt** (taxpayer, UC-05)
 1. **Payments**, choose an assessment, a method, and click **Pay now**. Paystack's test page opens; use the test card above.
    *Expected:* you return to the portal with "Payment received"; the assessment is **Settled**; the Dashboard shows the payment.
-2. Click the download icon for the receipt PDF. Scan its QR code (or open the link): the public page shows the receipt number, amount and a **masked TIN**, never a name.
+2. Click the download icon for the receipt PDF. Scan its QR code (or open the link): the public page shows the receipt number, amount and a **masked TIN**, never a name. You can also open **Verify receipt** and type the receipt number and the digital signature printed on it.
 
 **12. Tax Clearance Certificate** (taxpayer + officer, UC-06)
 1. **Tax Clearance** shows each of the last three years as *Clear* or what is outstanding. If something is unpaid, pay it first.
@@ -192,6 +192,10 @@ Follow the steps in order: each role hands work to the next. **UC** numbers refe
    - *Variable:* `SURVEY`, "Survey charge", minimum `10000`, maximum `500000`.
 3. **Disable** a sub-head: it can no longer be invoiced. Nothing is deleted, so past invoices keep their names.
 
+**20b. Invoices** (taxpayer, individual or corporate)
+1. **Taxes → Invoices → Create invoice:** choose the MDA, revenue head and sub-head, enter the amount if it is variable, and create it.
+2. The invoice opens: choose a method and **Pay now**. When you come back, open it again to **Download receipt**. "Issued by" shows who raised the invoice.
+
 **21. Invoices** (system admin)
 1. **Platform → Invoices** lists every invoice: assessments issued to taxpayers and fees from the catalogue. Use the **search bar** (invoice number, taxpayer, TIN or item) and the **All / Unpaid / Paid** tabs.
 2. **Create invoice:** search a taxpayer (active ones only), choose MDA, revenue head and sub-head. A fixed item shows its amount; a variable one asks for the amount and shows the allowed range. Amounts outside the range are refused.
@@ -245,5 +249,5 @@ Follow the steps in order: each role hands work to the next. **UC** numbers refe
 - **Locked out?** Five wrong passwords lock an account for 15 minutes.
 - **Lost the authenticator app?** Contact the developer to clear it, then sign in and enrol a new one.
 - **Starting fresh** (developer, from the project folder): `npm run reset:demo-data` removes the test records and keeps every account. `npm run seed:demo-data` adds sample history. `npm run seed:demo` resets the demo accounts' passwords.
-- **Invoices raised by the admin** are paid by the admin from the Invoices page (for example a payment at the counter). Taxpayers see assessments in their own Payments page; their own view of catalogue invoices is the next step.
+- **Invoices raised by the admin** can be paid by the admin from the Invoices page (for example a payment at the counter) or by the taxpayer from their own Invoices page.
 - **Evidence for reviewers:** `npm test`, `npm run test:db:remote` (security rules), `npm run test:e2e` (browser flows), `scripts/security-probe.mjs`.

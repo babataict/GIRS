@@ -28,6 +28,7 @@ function SelfServiceMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" onPointerEnter={show} onPointerLeave={hide}>
         <DropdownMenuItem asChild><Link to="/pay">Pay a tax</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/verify">Verify a receipt</Link></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -80,6 +81,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <li><Link to="/login" className="hover:text-navy-foreground hover:underline">File a return</Link></li>
               <li><Link to="/login" className="hover:text-navy-foreground hover:underline">Make a payment</Link></li>
               <li><Link to="/login" className="hover:text-navy-foreground hover:underline">Tax clearance</Link></li>
+              <li><Link to="/verify" className="hover:text-navy-foreground hover:underline">Verify a receipt</Link></li>
             </ul>
           </div>
           <div className="md:col-span-2">

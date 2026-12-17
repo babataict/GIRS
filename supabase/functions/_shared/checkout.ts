@@ -4,6 +4,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { ngn, signCode, verifyUrl } from "./docsign.ts";
 import { CHANNELS, isMethod, keyProblem, newReference, PAYSTACK_API, type Method } from "./paystack.ts";
 import { renderReceipt, toBase64 } from "./pdf.ts";
+import { issuerLabel } from "./revenue.ts";
 import { env } from "./runtime.ts";
 
 export { isMethod };
@@ -82,14 +83,20 @@ export async function buildReceipt(admin: SupabaseClient, by: { paymentId: strin
   if (!key || /replace/i.test(key) || !appUrl()) return out({ error: "not_configured" }, 503);
   const q = admin
     .from("payments")
-    .select("receipt_no, amount_kobo, method, paid_at, status, taxpayer_id, claim_hash, assessments(reference, tax_type_id), revenue_invoices(reference, description, payer_name), taxpayers(display_name, tin)");
+    .select("receipt_no, amount_kobo, method, paid_at, status, taxpayer_id, claim_hash, assessments(reference, tax_type_id, issued_by_name, created_by), revenue_invoices(reference, description, payer_name, source, issued_by_name, created_by), taxpayers(display_name, tin)");
   const { data: p } = await ("paymentId" in by ? q.eq("id", by.paymentId) : q.eq("reference", by.reference)).maybeSingle();
   if (!p || !allowed(access, p) || p.status !== "paid" || !p.receipt_no) return out({ error: "not_found" }, 404);
+  const raised = p.assessments ?? p.revenue_invoices;
+  const source = p.revenue_invoices?.source ?? "admin";
+  // Records from before the name was saved: use the creator's current profile name.
+  const { data: creator } = raised && !raised.issued_by_name && raised.created_by && source === "admin"
+    ? await admin.from("profiles").select("full_name").eq("id", raised.created_by).maybeSingle()
+    : { data: null };
   const sig = await signCode(p.receipt_no, key);
   const pdf = await renderReceipt({
     receiptNo: p.receipt_no, paidOn: (p.paid_at ?? "").slice(0, 10), name: p.taxpayers?.display_name ?? p.revenue_invoices?.payer_name ?? "", tin: p.taxpayers?.tin ?? "Not registered",
     taxType: p.assessments ? (TAX_NAME[p.assessments.tax_type_id] ?? "") : (p.revenue_invoices?.description ?? ""),
-    assessmentRef: p.assessments?.reference ?? p.revenue_invoices?.reference ?? "", method: METHOD_LABEL[p.method] ?? p.method,
+    assessmentRef: p.assessments?.reference ?? p.revenue_invoices?.reference ?? "", issuedBy: issuerLabel({ source, savedName: raised?.issued_by_name ?? null, lookup: creator?.full_name }), method: METHOD_LABEL[p.method] ?? p.method,
     amount: ngn(p.amount_kobo), qrUrl: verifyUrl(appUrl(), p.receipt_no, sig), signature: sig,
   });
   return out({ ok: true, filename: `${p.receipt_no}.pdf`, pdfBase64: toBase64(pdf) });

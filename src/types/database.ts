@@ -65,14 +65,14 @@ isOneToOne: false
                   ]
                 },"assessments": {
                   Row: {
-                    "amount_kobo": number,"approved_at": string | null,"approved_by": string | null,"created_at": string,"created_by": string,"decision_note": string | null,"due_date": string,"id": string,"issued_at": string | null,"period_label": string,"proposed_by": string | null,"reference": string,"remarks": string | null,"return_id": string | null,"status": string,"tax_type_id": string,"taxpayer_id": string,"updated_at": string
+                    "amount_kobo": number,"approved_at": string | null,"approved_by": string | null,"created_at": string,"created_by": string,"decision_note": string | null,"due_date": string,"id": string,"issued_by_name": string | null,"issued_at": string | null,"period_label": string,"proposed_by": string | null,"reference": string,"remarks": string | null,"return_id": string | null,"status": string,"tax_type_id": string,"taxpayer_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_kobo": number,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by": string,"decision_note"?: string | null,"due_date": string,"id"?: string,"issued_at"?: string | null,"period_label": string,"proposed_by"?: string | null,"reference": string,"remarks"?: string | null,"return_id"?: string | null,"status"?: string,"tax_type_id": string,"taxpayer_id": string,"updated_at"?: string
+                    "amount_kobo": number,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by": string,"decision_note"?: string | null,"due_date": string,"id"?: string,"issued_by_name"?: string | null,"issued_at"?: string | null,"period_label": string,"proposed_by"?: string | null,"reference": string,"remarks"?: string | null,"return_id"?: string | null,"status"?: string,"tax_type_id": string,"taxpayer_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount_kobo"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string,"decision_note"?: string | null,"due_date"?: string,"id"?: string,"issued_at"?: string | null,"period_label"?: string,"proposed_by"?: string | null,"reference"?: string,"remarks"?: string | null,"return_id"?: string | null,"status"?: string,"tax_type_id"?: string,"taxpayer_id"?: string,"updated_at"?: string
+                    "amount_kobo"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string,"decision_note"?: string | null,"due_date"?: string,"id"?: string,"issued_by_name"?: string | null,"issued_at"?: string | null,"period_label"?: string,"proposed_by"?: string | null,"reference"?: string,"remarks"?: string | null,"return_id"?: string | null,"status"?: string,"tax_type_id"?: string,"taxpayer_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -703,14 +703,14 @@ isOneToOne: false
                   ]
                 },"revenue_invoices": {
                   Row: {
-                    "amount_kobo": number,"created_at": string,"created_by": string | null,"description": string,"due_date": string,"head_name": string,"id": string,"mda_name": string,"note": string | null,"paid_at": string | null,"payer_email_enc": string | null,"payer_email_hint": string | null,"payer_kind": string | null,"payer_name": string | null,"payer_phone_enc": string | null,"payer_phone_hint": string | null,"reference": string,"source": string,"status": string,"subhead_id": string | null,"subhead_name": string,"taxpayer_id": string | null
+                    "amount_kobo": number,"created_at": string,"created_by": string | null,"description": string,"due_date": string,"head_name": string,"id": string,"issued_by_name": string | null,"mda_name": string,"note": string | null,"paid_at": string | null,"payer_email_enc": string | null,"payer_email_hint": string | null,"payer_kind": string | null,"payer_name": string | null,"payer_phone_enc": string | null,"payer_phone_hint": string | null,"reference": string,"source": string,"status": string,"subhead_id": string | null,"subhead_name": string,"taxpayer_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_kobo": number,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date": string,"head_name": string,"id"?: string,"mda_name": string,"note"?: string | null,"paid_at"?: string | null,"payer_email_enc"?: string | null,"payer_email_hint"?: string | null,"payer_kind"?: string | null,"payer_name"?: string | null,"payer_phone_enc"?: string | null,"payer_phone_hint"?: string | null,"reference": string,"source"?: string,"status"?: string,"subhead_id"?: string | null,"subhead_name": string,"taxpayer_id"?: string | null
+                    "amount_kobo": number,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date": string,"head_name": string,"id"?: string,"issued_by_name"?: string | null,"mda_name": string,"note"?: string | null,"paid_at"?: string | null,"payer_email_enc"?: string | null,"payer_email_hint"?: string | null,"payer_kind"?: string | null,"payer_name"?: string | null,"payer_phone_enc"?: string | null,"payer_phone_hint"?: string | null,"reference": string,"source"?: string,"status"?: string,"subhead_id"?: string | null,"subhead_name": string,"taxpayer_id"?: string | null
                   }
                   Update: {
-                    "amount_kobo"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string,"head_name"?: string,"id"?: string,"mda_name"?: string,"note"?: string | null,"paid_at"?: string | null,"payer_email_enc"?: string | null,"payer_email_hint"?: string | null,"payer_kind"?: string | null,"payer_name"?: string | null,"payer_phone_enc"?: string | null,"payer_phone_hint"?: string | null,"reference"?: string,"source"?: string,"status"?: string,"subhead_id"?: string | null,"subhead_name"?: string,"taxpayer_id"?: string | null
+                    "amount_kobo"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string,"head_name"?: string,"id"?: string,"issued_by_name"?: string | null,"mda_name"?: string,"note"?: string | null,"paid_at"?: string | null,"payer_email_enc"?: string | null,"payer_email_hint"?: string | null,"payer_kind"?: string | null,"payer_name"?: string | null,"payer_phone_enc"?: string | null,"payer_phone_hint"?: string | null,"reference"?: string,"source"?: string,"status"?: string,"subhead_id"?: string | null,"subhead_name"?: string,"taxpayer_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1351,6 +1351,16 @@ isOneToOne: false
                            },
 "support_staff_can":
 { Args: { "p_category": string,"p_taxpayer": string,"p_user": string }; Returns: boolean
+                           },
+"taxpayer_create_invoice":
+{ Args: { "p_actor": string,"p_amount_kobo": number,"p_due": string,"p_note": string,"p_subhead": string,"p_taxpayer": string }; Returns: {
+              "amount_kobo": number,"id": string,"reference": string
+            }[]
+                           },
+"taxpayer_pay_invoice":
+{ Args: { "p_actor": string,"p_invoice": string,"p_method": string,"p_reference": string }; Returns: {
+              "amount_kobo": number,"id": string,"label": string
+            }[]
                            },
 "tcc_compliance":
 { Args: { "p_taxpayer": string }; Returns: {
